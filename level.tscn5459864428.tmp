@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://d05437nt66cu4"]
+
+[ext_resource type="Script" uid="uid://cfclk655o27b6" path="res://utility/freecam.gd" id="1_u52ul"]
+[ext_resource type="Script" uid="uid://sptclpjsvlya" path="res://procgen/city_generator.gd" id="2_vonw3"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vonw3"]
+
+[sub_resource type="Sky" id="Sky_0b4ue"]
+sky_material = SubResource("ProceduralSkyMaterial_vonw3")
+
+[sub_resource type="Environment" id="Environment_f2txt"]
+background_mode = 2
+sky = SubResource("Sky_0b4ue")
+
+[node name="Level" type="Node3D" unique_id=713063118]
+
+[node name="Camera" type="Node3D" parent="." unique_id=240657026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+script = ExtResource("1_u52ul")
+
+[node name="Camera3D" type="Camera3D" parent="Camera" unique_id=1582155380]
+current = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=131890935]
+environment = SubResource("Environment_f2txt")
+
+[node name="World" type="Node3D" parent="." unique_id=942601725]
+
+[node name="City_Generator" type="Node3D" parent="World" unique_id=1286983150]
+script = ExtResource("2_vonw3")
+metadata/_custom_type_script = "uid://sptclpjsvlya"
+
+[node name="CSGBox3D" type="CSGBox3D" parent="World" unique_id=476223460]
