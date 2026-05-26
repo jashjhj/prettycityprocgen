@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://d05437nt66cu4"]
+
+[ext_resource type="Script" uid="uid://cfclk655o27b6" path="res://utility/freecam.gd" id="1_u52ul"]
+
+[node name="Level" type="Node3D" unique_id=713063118]
+
+[node name="Camera" type="Node3D" parent="." unique_id=240657026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+script = ExtResource("1_u52ul")
+
+[node name="Camera3D" type="Camera3D" parent="Camera" unique_id=1582155380]
+current = true
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="." unique_id=1268867840]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=131890935]

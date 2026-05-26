@@ -11,8 +11,13 @@ config_version=5
 [application]
 
 config/name="prettycityprocgen"
+run/main_scene="uid://d05437nt66cu4"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+AutorunExit="*uid://dagptuvevmtbs"
 
 [physics]
 
