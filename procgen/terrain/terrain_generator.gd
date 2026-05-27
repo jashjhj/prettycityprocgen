@@ -1,0 +1,80 @@
+class_name Procgen_Terrain extends Procgen
+
+func origin_river() -> Curve3D:
+	var river := Curve3D.new();
+	impregnate_rng(0)
+	var river_origin:Vector3 = (Vector3.FORWARD * 100).rotated(Vector3.UP, 2*PI*rng.randf())
+	var river_width:float = randfn(10, 2)
+	var river_direction = (-river_origin).normalized()
+	river.add_point(river_origin, Vector3.ZERO, river_direction);
+	river.add_point(river_origin + river_direction * 200, river_direction, Vector3.ZERO)
+	return river
+
+
+func valley_around_river(river:Curve3D) -> MeshInstance3D:
+	var terrain_size_x:float = 200
+	var terrain_size_y:float = 200;
+	var terrain_density:float = 5;
+	
+	var size_points_x:int = floor(terrain_size_x/terrain_density)
+	var size_points_y:int = floor(terrain_size_y/terrain_density)
+	
+	var noise_texture:= NoiseTexture2D.new(); # calculate floor randomness
+	noise_texture.width = size_points_x+1
+	noise_texture.height = size_points_y+1
+	noise_texture.noise = FastNoiseLite.new();
+	await noise_texture.changed # wait for it to initialise
+	var noise_image := noise_texture.get_image()
+	
+	var noise_normals_texture := NoiseTexture2D.new(); # calculate normal map
+	noise_normals_texture.width = size_points_x+1
+	noise_normals_texture.height = size_points_y+1
+	noise_normals_texture.noise = FastNoiseLite.new();
+	noise_normals_texture.as_normal_map = true
+	await noise_normals_texture.changed # wait for it to initialise
+	var noise_normals_image := noise_normals_texture.get_image()
+	
+	#Surface mesh generation
+	var vertices = PackedVector3Array();
+	var uvs = PackedVector2Array();
+	var normals = PackedVector3Array();
+	var index = PackedInt32Array();
+	
+	for x in range(0, size_points_x + 1): # generate terrain
+		for y in range(0, size_points_y + 1):
+			var position:Vector3 = Vector3(-terrain_size_x/2 + x*terrain_density, 0, -terrain_size_y/2 + y*terrain_density)
+			var terrain_height:float =  position.distance_to(river.get_closest_point(position)) * 0.2
+			
+			terrain_height += (noise_image.get_pixel(x, y).get_luminance() - 0.5) * 10;
+			
+			vertices.append(position + Vector3.UP * terrain_height)
+			var point_normal:Color = noise_normals_image.get_pixel(x, y)
+			normals.append(Vector3(point_normal.r, point_normal.g, point_normal.b));
+			uvs.append(Vector2(float(x) / float(size_points_x), float(y) / float(size_points_y)))
+	
+	for x in range(0, size_points_x): # add triangle coding
+		for y in range(0, (size_points_y)):
+			index.append((x+1) + (y+1)*(size_points_x+1))
+			index.append((x+1) + y    *(size_points_x+1))
+			index.append(x     + y    *(size_points_x+1))
+			
+			
+			index.append(x     + (y+1)*(size_points_x+1))
+			index.append((x+1) + (y+1)*(size_points_x+1))
+			index.append(x     + y    *(size_points_x+1))
+	
+	
+	
+	var mesh_array = []
+	mesh_array.resize(Mesh.ARRAY_MAX);
+	mesh_array[Mesh.ARRAY_VERTEX] = vertices;
+	mesh_array[Mesh.ARRAY_TEX_UV] = uvs;
+	mesh_array[Mesh.ARRAY_NORMAL] = normals;
+	mesh_array[Mesh.ARRAY_INDEX] = index;
+	var terrain_mesh:ArrayMesh = ArrayMesh.new()
+	terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh_array)
+	terrain_mesh.surface_set_material(0, load("res://procgen/terrain/terrain_material.tres"))
+	
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = terrain_mesh
+	return mesh

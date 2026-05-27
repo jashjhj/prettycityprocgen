@@ -24,10 +24,11 @@ current = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=131890935]
 environment = SubResource("Environment_f2txt")
 
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=493595748]
+transform = Transform3D(1, 0, 0, 0, 0.49999997, 0.86602545, 0, -0.86602545, 0.49999997, 0, 8, 0)
+
 [node name="World" type="Node3D" parent="." unique_id=942601725]
 
 [node name="City_Generator" type="Node3D" parent="World" unique_id=1286983150]
 script = ExtResource("2_vonw3")
 metadata/_custom_type_script = "uid://sptclpjsvlya"
-
-[node name="CSGBox3D" type="CSGBox3D" parent="World" unique_id=476223460]
