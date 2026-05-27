@@ -1,20 +1,14 @@
-class_name Procgen_Terrain extends Procgen
+class_name Procgen_Terrain_Cell extends Procgen
 
-func origin_river() -> Curve3D:
-	var river := Curve3D.new();
-	impregnate_rng(0)
-	var river_origin:Vector3 = (Vector3.FORWARD * 100).rotated(Vector3.UP, 2*PI*rng.randf())
-	var river_width:float = randfn(10, 2)
-	var river_direction = (-river_origin).normalized()
-	river.add_point(river_origin, Vector3.ZERO, river_direction);
-	river.add_point(river_origin + river_direction * 200, river_direction, Vector3.ZERO)
-	return river
 
+func generate(river:Curve3D):
+	add_child(await valley_around_river(river));
 
 func valley_around_river(river:Curve3D) -> MeshInstance3D:
+	#impregnate_rng(global_position)
 	var terrain_size_x:float = 200
 	var terrain_size_y:float = 200;
-	var terrain_density:float = 5;
+	var terrain_density:float = 2;
 	
 	var size_points_x:int = floor(terrain_size_x/terrain_density)
 	var size_points_y:int = floor(terrain_size_y/terrain_density)
@@ -23,14 +17,22 @@ func valley_around_river(river:Curve3D) -> MeshInstance3D:
 	noise_texture.width = size_points_x+1
 	noise_texture.height = size_points_y+1
 	noise_texture.noise = FastNoiseLite.new();
+	noise_texture.noise.offset = Vector3(global_position.x, global_position.z, 0) / terrain_density
+	noise_texture.noise.seed = starting_seed
+	noise_texture.noise.frequency = 0.005
+	noise_texture.normalize = false
 	await noise_texture.changed # wait for it to initialise
 	var noise_image := noise_texture.get_image()
 	
 	var noise_normals_texture := NoiseTexture2D.new(); # calculate normal map
-	noise_normals_texture.width = size_points_x+1
-	noise_normals_texture.height = size_points_y+1
+	noise_normals_texture.width = size_points_x+2
+	noise_normals_texture.height = size_points_y+2
 	noise_normals_texture.noise = FastNoiseLite.new();
+	noise_normals_texture.noise.offset = Vector3(global_position.x, global_position.z, 0) / terrain_density
+	noise_normals_texture.noise.seed = starting_seed
+	noise_normals_texture.noise.frequency = 0.005
 	noise_normals_texture.as_normal_map = true
+	noise_normals_texture.normalize = false
 	await noise_normals_texture.changed # wait for it to initialise
 	var noise_normals_image := noise_normals_texture.get_image()
 	
@@ -42,12 +44,12 @@ func valley_around_river(river:Curve3D) -> MeshInstance3D:
 	
 	for x in range(0, size_points_x + 1): # generate terrain
 		for y in range(0, size_points_y + 1):
-			var position:Vector3 = Vector3(-terrain_size_x/2 + x*terrain_density, 0, -terrain_size_y/2 + y*terrain_density)
-			var terrain_height:float =  position.distance_to(river.get_closest_point(position)) * 0.2
+			var current_position:Vector3 = Vector3(-terrain_size_x/2 + x*terrain_density, 0, -terrain_size_y/2 + y*terrain_density)
+			var terrain_height:float = (global_position+current_position).distance_to(river.get_closest_point(global_position+current_position)) * 0.2
 			
-			terrain_height += (noise_image.get_pixel(x, y).get_luminance() - 0.5) * 10;
+			terrain_height += (noise_image.get_pixel(x, y).get_luminance() - 0.5) * 50;
 			
-			vertices.append(position + Vector3.UP * terrain_height)
+			vertices.append(current_position + Vector3.UP * terrain_height)
 			var point_normal:Color = noise_normals_image.get_pixel(x, y)
 			normals.append(Vector3(point_normal.r, point_normal.g, point_normal.b));
 			uvs.append(Vector2(float(x) / float(size_points_x), float(y) / float(size_points_y)))

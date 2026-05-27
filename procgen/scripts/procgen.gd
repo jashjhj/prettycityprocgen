@@ -1,4 +1,4 @@
-class_name Procgen extends Node
+class_name Procgen extends Node3D
 
 var starting_seed:int = 0;
 

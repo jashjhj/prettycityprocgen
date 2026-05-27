@@ -1,0 +1,7 @@
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://b6xbdsfgr4n62"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_dg710"]
+offset = Vector3(490.45, 0, 0)
+
+[resource]
+noise = SubResource("FastNoiseLite_dg710")
