@@ -5,8 +5,8 @@ var cells:Array[Procgen_Terrain_Cell]
 func initialise_basic():
 	var river = origin_river();
 	
-	for x in range(-1, 2):
-		for y in range(-1, 2):
+	for x in range(-2, 3):
+		for y in range(-2, 3):
 			var new_cell = Procgen_Terrain_Cell.new(starting_seed)
 			add_child(new_cell)
 			new_cell.global_position = Vector3(200*x, 0, 200*y)
