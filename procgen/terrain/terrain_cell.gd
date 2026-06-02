@@ -46,6 +46,8 @@ func valley_around_river(river:Curve3D) -> MeshInstance3D:
 		for y in range(0, size_points_y + 1):
 			var current_position:Vector3 = Vector3(-terrain_size_x/2 + x*terrain_density, 0, -terrain_size_y/2 + y*terrain_density)
 			var terrain_height:float = (global_position+current_position).distance_squared_to(river.get_closest_point(global_position+current_position)) * 0.0002
+			if (global_position+current_position).distance_squared_to(river.get_closest_point(global_position+current_position)) < 10:
+				terrain_height = -4.5
 			
 			terrain_height += (noise_image.get_pixel(x, y).get_luminance() - 0.5) * 10;
 			

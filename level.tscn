@@ -12,6 +12,8 @@ sky_material = SubResource("ProceduralSkyMaterial_vonw3")
 background_mode = 2
 sky = SubResource("Sky_0b4ue")
 
+[sub_resource type="Curve3D" id="Curve3D_vonw3"]
+
 [node name="Level" type="Node3D" unique_id=713063118]
 
 [node name="Camera" type="Node3D" parent="." unique_id=240657026]
@@ -32,3 +34,13 @@ transform = Transform3D(1, 0, 0, 0, 0.49999997, 0.86602545, 0, -0.86602545, 0.49
 [node name="City_Generator" type="Node3D" parent="World" unique_id=1286983150]
 script = ExtResource("2_vonw3")
 metadata/_custom_type_script = "uid://sptclpjsvlya"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World" unique_id=1854073525]
+
+[node name="Area2D" type="Area2D" parent="." unique_id=2064177925]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Area2D" unique_id=1849330375]
+polygon = PackedVector2Array(-124, 102, -14, 99, 26, 10, -125, -16)
+
+[node name="Path3D" type="Path3D" parent="." unique_id=414497994]
+curve = SubResource("Curve3D_vonw3")

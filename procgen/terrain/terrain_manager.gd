@@ -1,9 +1,11 @@
 class_name Terrain_Manager extends Procgen
 
 var cells:Array[Procgen_Terrain_Cell]
+var terrain:Terrain;
 
 func initialise_basic():
-	var river = origin_river();
+	terrain = Terrain.new()
+	terrain.river = origin_river();
 	
 	for x in range(-2, 3):
 		for y in range(-2, 3):
@@ -13,14 +15,14 @@ func initialise_basic():
 			cells.append(new_cell)
 	
 	for cell in cells:
-		await cell.generate(river)
+		await cell.generate(terrain.river)
 
 
 
 func origin_river() -> Curve3D:
 	var river := Curve3D.new();
 	impregnate_rng(0)
-	var river_origin:Vector3 = (Vector3.FORWARD * 400).rotated(Vector3.UP, 2*PI*rng.randf())
+	var river_origin:Vector3 =  (Vector3.FORWARD * 400).rotated(Vector3.UP, 2*PI*rng.randf()) # river passes through the origin.
 	var river_width:float = randfn(10, 2)
 	var river_direction = (-river_origin).normalized()
 	river.add_point(river_origin, Vector3.ZERO, river_direction);
