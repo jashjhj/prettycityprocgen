@@ -1,13 +1,13 @@
 class_name Procgen_Road extends Procgen
 
-var road_network:Road_Network:
+var network:Road_Network:
 	set(v):
-		road_network = v
+		network = v
 	get():
-		if(road_network == null):
+		if(network == null):
 			push_warning("Attempted to get road_network before it was initialised.")
-			road_network = Road_Network.new()
-		return road_network
+			network = Road_Network.new()
+		return network
 
 func _init(set_seed:int) -> void:
 	super(set_seed)
@@ -15,19 +15,6 @@ func _init(set_seed:int) -> void:
 func _ready() -> void:
 	pass
 
-#func unconstrained(start:Vector3, direction:Vector3, length:float, eccentricity:float) -> Curve3D:
-	#var curve := Curve3D.new()
-	#direction = direction.normalized();
-	#
-	#var current_pos:Vector3 = start;
-	#
-	#for i in range(0, floor(length) + 1):
-		#var new_direction = direction.rotated(Vector3.UP, (rng.randf() -0.5) * eccentricity * 0.1);
-		#curve.add_point(current_pos, direction/2, new_direction/2);
-		#current_pos += new_direction;
-		#direction = new_direction;
-	#
-	#return curve;
 
 func origin_roads_river_tangent(terrain:Terrain):
 	var river_start:Vector3 = terrain.river.sample(0, 0); # will cause problems when rive rgeneration extended
@@ -37,7 +24,26 @@ func origin_roads_river_tangent(terrain:Terrain):
 	#River originates at Zero
 	var tangent_origin := Vector3.ZERO + river_perpendicular * rng.randfn(15, 3)
 	var tangent : Vector3 = river_perpendicular.rotated(Vector3.UP, PI/2);
-	road_network = Road_Network.new()
-	road_network.add_road(tangent_origin - tangent * 100, tangent_origin + tangent * 100);
-	road_network.add_road(road_network.splice(0, Vector3.ZERO), river_perpendicular.normalized() * 100)
+	network = Road_Network.new()
 	
+	var tangent_road :Road = Road.new(tangent_origin - tangent * 100, tangent_origin + tangent * 100)
+	network.add_road(tangent_road);
+	
+	var perpendicular_road:Road = Road.new(network.splice(0, Vector3.ZERO), river_perpendicular.normalized() * 100)
+	network.add_road(perpendicular_road)
+
+
+##Attempts toa dd a new block originating from a node.
+func add_block(node:Road_Node):
+	
+	if len(node.connections) < 2: return false; # failed, not enough connections.
+	
+	
+	for i in range(0, len(node.connections)):
+		var road1:Road = network.roads[node.connections[ i ]];
+		for ii in range(0, len(node.connections)):
+			if i != ii: # if theyre the same, useless, comparing the same road to itself
+				var road2:Road = network.roads[node.connections[ ii ]];
+				var angle_between:float = road1.direction_from(node.pos).angle_to(road2.direction_from(node.pos));
+				#print_debug(angle_between)
+				

@@ -1,66 +1,103 @@
 class_name Road_Network extends Resource
 
-var _nodes:Array[Road_Node];
+var nodes:Array[Road_Node];
 ##This array's elements have onstant indices, if a road is removed it is set to null and reset.
-var _roads:Array[Road]
+var roads:Array[Road]
 var blocks:Array[Block];
 
 ##returns the splice's position
 func splice(curve_index:int, pos:Vector3) -> Vector3:
-	if(!curve_index < len(_roads)): push_error("Attempted to splice road at index too high, where no road exists"); return Vector3.ZERO
-	var splice_curve: Road = _roads.get(curve_index)
+	if(!curve_index < len(roads)): push_error("Attempted to splice road at index too high, where no road exists"); return Vector3.ZERO
+	var splice_curve: Road = roads.get(curve_index)
 	remove_road(curve_index);
-	var splice_offset:float = splice_curve.curve.get_closest_offset(pos)
-	var splice_pos := splice_curve.curve.sample_baked(splice_offset); # samples curve as close to pos as possible.
+	var splice_offset:float = splice_curve._curve.get_closest_offset(pos)
+	var splice_pos:Vector3 = splice_curve._curve.sample_baked(splice_offset); # samples curve as close to pos as possible.
 	
-	add_road(splice_curve.curve.get_point_position(0), splice_pos, splice_curve.start_width, splice_curve.width_at(splice_offset), splice_curve.curve.get_point_out(0), Vector3.ZERO)
-	add_road(splice_pos, splice_curve.curve.get_point_position(1), splice_curve.width_at(splice_offset),  splice_curve.end_width, Vector3.ZERO, splice_curve.curve.get_point_out(1))
+	var road1 := Road.new(splice_curve._curve.get_point_position(0), splice_pos, splice_curve.start_width, splice_curve.width_at(splice_offset), splice_curve._curve.get_point_out(0), Vector3.ZERO)
+	var road2 := Road.new(splice_pos, splice_curve._curve.get_point_position(1), splice_curve.width_at(splice_offset),  splice_curve.end_width, Vector3.ZERO, splice_curve._curve.get_point_out(1))
+	add_road(road1)
+	add_road(road2)
 	
-	_nodes.append(Road_Node.new(splice_pos, [len(_roads)-1, len(_roads)-2]))
+	add_node(splice_pos, [len(roads)-1, len(roads)-2])
 	
 	return splice_pos
 
+
+
+
+
+func add_road(new_road:Road):
+	
+	var insert_pos:int = -1;
+	for i in range(0, len(roads)): # insert new road into first available space, otherwise append it.
+		if(roads[i] == null):
+			roads[i] = new_road;
+			insert_pos = i
+	if(insert_pos == -1): # if there wasnt room
+		roads.append(new_road)
+		insert_pos = len(roads)-1
+	
+	add_node(new_road.get_start(), [insert_pos])
+	add_node(new_road.get_end(), [insert_pos])
+
+
+
 func remove_road(index:int) -> void:
-	_roads[index] = null;
-	for node in _nodes: # cleans up nodes connected to this road.
+	roads[index] = null;
+	for node in nodes: # cleans up nodes connected to this road.
 		var instance = node.connections.find(index)
 		if instance != -1:
 			node.connections.remove_at(instance);
+
+
+
+
+func add_node(pos:Vector3, connections:Array[int] = []) -> void:
+	var node_index:int = nodes_find(pos)
+	if node_index == -1: # needs to add new node
 		
-
-func add_road(from:Vector3, to:Vector3, from_width:float = 5.0, to_width:float = 5.0, from_dir:Vector3 = Vector3.ZERO, to_dir:Vector3 = Vector3.ZERO):
-	var new_road:Road = Road.new();
-	new_road.curve.add_point(from, Vector3.ZERO, from_dir);
-	new_road.curve.add_point(to, to_dir, Vector3.ZERO);
+		for i in range(0, len(nodes)): # attemt to place in a gap caused by ndoe deletion. otherwise, simple append it.
+			if nodes[i] == null:
+				nodes[i] = Road_Node.new(pos, connections);
+				return;
+		nodes.append(Road_Node.new(pos, connections));
+		return
 	
-	new_road.start_width = from_width;
-	new_road.end_width = to_width;
-	
-	var insert_pos:int = -1;
-	for i in range(0, len(_roads)): # insert new road into first available space, otherwise append it.
-		if(_roads[i] == null):
-			_roads[i] = new_road;
-			insert_pos = i
-	if(insert_pos == -1): # if there wasnt room
-		_roads.append(new_road)
-		insert_pos = len(_roads)-1
+	else: # needs to edit node by adding new connections
+		for new_connection in connections:
+			if !nodes[node_index].connections.has(new_connection):
+				nodes[node_index].connections.append(new_connection)
 
-	if !nodes_has(from): # add road nodes to list.
-		_nodes.append(Road_Node.new(from, [insert_pos]))
-	if !nodes_has(to):
-		_nodes.append(Road_Node.new(to, [insert_pos]))
+
+##Should only be called when a node is solitary; not linked to anything
+func remove_node(pos:Vector3) -> void:
+	var index = nodes_find(pos)
+	if(len(nodes[index].connections) != 0): push_error("Attempted to remove node which still had connections...")
+	nodes[index] = null;
+
+
 
 func nodes_has(pos:Vector3) -> bool:
-	for node in _nodes:
+	for node in nodes:
 		if node.pos == pos:
 			return true
 	return false
 
+
+func nodes_find(pos:Vector3) -> int:
+	for i in range(0, len(nodes)):
+		if nodes[i].pos == pos:
+			return i
+	return -1
+
+
+
+
 func get_closest_point_to(pos:Vector3):
-	if(len(_nodes) == 0): push_error("Attempted to find closest point when there are no initialised points."); return
+	if(len(nodes) == 0): push_error("Attempted to find closest point when there are no initialised points."); return
 	var closest_point:Vector3;
 	var distance_squared:float = INF
-	for node in _nodes:
+	for node in nodes:
 		var dist := node.pos.distance_squared_to(pos)
 		if(dist < distance_squared):
 			distance_squared = dist
