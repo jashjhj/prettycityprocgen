@@ -36,14 +36,16 @@ func origin_roads_river_tangent(terrain:Terrain):
 ##Attempts toa dd a new block originating from a node.
 func add_block(node:Road_Node):
 	
-	if len(node.connections) < 2: return false; # failed, not enough connections.
+	if len(node.connections) < 3: return false; # failed, not enough connections. to have interior angles
 	
 	
-	for i in range(0, len(node.connections)):
+	for i in range(0, len(node.connections) - 1):
 		var road1:Road = network.roads[node.connections[ i ]];
-		for ii in range(0, len(node.connections)):
+		for ii in range(i, len(node.connections)):
 			if i != ii: # if theyre the same, useless, comparing the same road to itself
 				var road2:Road = network.roads[node.connections[ ii ]];
-				var angle_between:float = road1.direction_from(node.pos).angle_to(road2.direction_from(node.pos));
-				#print_debug(angle_between)
+				var road1_direction:Vector3 = road1.direction_from(node.pos)
+				var road2_direction:Vector3 = road2.direction_from(node.pos)
+				
+				var angle_between:float = road1_direction.angle_to(road2_direction);
 				

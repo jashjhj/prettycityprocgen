@@ -8,13 +8,13 @@ var blocks:Array[Block];
 ##returns the splice's position
 func splice(curve_index:int, pos:Vector3) -> Vector3:
 	if(!curve_index < len(roads)): push_error("Attempted to splice road at index too high, where no road exists"); return Vector3.ZERO
-	var splice_curve: Road = roads.get(curve_index)
+	var to_splice: Road = roads.get(curve_index)
 	remove_road(curve_index);
-	var splice_offset:float = splice_curve._curve.get_closest_offset(pos)
-	var splice_pos:Vector3 = splice_curve._curve.sample_baked(splice_offset); # samples curve as close to pos as possible.
+	var splice_offset:float = to_splice._curve.get_closest_offset(pos)
+	var splice_pos:Vector3 = to_splice._curve.sample_baked(splice_offset); # samples curve as close to pos as possible.
 	
-	var road1 := Road.new(splice_curve._curve.get_point_position(0), splice_pos, splice_curve.start_width, splice_curve.width_at(splice_offset), splice_curve._curve.get_point_out(0), Vector3.ZERO)
-	var road2 := Road.new(splice_pos, splice_curve._curve.get_point_position(1), splice_curve.width_at(splice_offset),  splice_curve.end_width, Vector3.ZERO, splice_curve._curve.get_point_out(1))
+	var road1 := Road.new(to_splice._curve.get_point_position(0), splice_pos, to_splice.start_width, to_splice.width_at(splice_offset), to_splice._curve.get_point_out(0), Vector3.ZERO)
+	var road2 := Road.new(splice_pos, to_splice._curve.get_point_position(1), to_splice.width_at(splice_offset),   to_splice.end_width,  Vector3.ZERO,                      to_splice._curve.get_point_in(1))
 	add_road(road1)
 	add_road(road2)
 	
@@ -36,6 +36,9 @@ func add_road(new_road:Road):
 	if(insert_pos == -1): # if there wasnt room
 		roads.append(new_road)
 		insert_pos = len(roads)-1
+	
+	# SETS NAME TO NUMBER ID
+	new_road.name = str(insert_pos)
 	
 	add_node(new_road.get_start(), [insert_pos])
 	add_node(new_road.get_end(), [insert_pos])

@@ -20,13 +20,10 @@ func width_at(offset:float):
 	return lerpf(start_width,end_width,offset)
 
 func direction_from(node_pos:Vector3):
-	#return -curve.sample_baked_with_rotation(curve.get_closest_offset(node_pos)).basis.z
-	#print_debug(curve.get_point_position(0), " <0   1> ", curve.get_point_position(1))
-	return _curve.get_point_position(1) - _curve.get_point_position(0)
 	if(node_pos == _curve.get_point_position(0)):
-		return _curve.sample_baked_with_rotation(0).basis.z
+		return -_curve.sample_baked_with_rotation(0).basis.z
 	if(node_pos == _curve.get_point_position(1)):
-		return _curve.sample_baked_with_rotation(_curve.get_baked_length()).basis.z
+		return _curve.sample_baked_with_rotation(_curve.get_baked_length()).basis.z # minux minus becasue -z is forwarsd but were going backwards
 	else:
 		push_error("Invalid node_pos to be requesting a direction in the road")
 		return Vector3.ZERO
