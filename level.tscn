@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d05437nt66cu4"]
 
 [ext_resource type="Script" uid="uid://cfclk655o27b6" path="res://utility/freecam.gd" id="1_u52ul"]
-[ext_resource type="Script" uid="uid://sptclpjsvlya" path="res://procgen/city_generator.gd" id="2_vonw3"]
+[ext_resource type="Script" uid="uid://sptclpjsvlya" path="res://procgen/City_Generator.gd" id="2_vonw3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vonw3"]
 
