@@ -26,7 +26,7 @@ func create_mesh(quality:float) -> ArrayMesh:
 	var normals = PackedVector3Array();
 	var index = PackedInt32Array();
 	
-	for i in range(0, points_along_edge):
+	for i in range(0, points_along_edge+1): # +1 for end point
 		var centre_point:Vector3 = data.curve.sample_baked(i*points_interval);
 		var point_right:Vector3 = data.curve.sample_baked_with_rotation(i*points_interval).basis.x;
 		
@@ -37,7 +37,7 @@ func create_mesh(quality:float) -> ArrayMesh:
 		normals.append(Vector3.UP)
 		normals.append(Vector3.UP)
 	
-	for i in range(0, points_along_edge+1): # indexes for traingle shapes
+	for i in range(0, points_along_edge): # indexes for traingle shapes
 		index.append(2*i+1)
 		index.append(2*i+2)
 		index.append(2*i+0)
