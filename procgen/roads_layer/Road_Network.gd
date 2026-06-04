@@ -17,11 +17,12 @@ func splice(curve_index:int, pos:Vector3) -> Road_Node:
 	if(!curve_index < len(roads)): push_error("Attempted to splice road at index too high, where no road exists"); return null
 	var to_splice: Road = roads.get(curve_index)
 	if(to_splice == null): push_error("No Road at index ", curve_index);
-	remove_road(curve_index);
-	var splice_offset:float = to_splice._curve.get_closest_offset(pos)
+	
+	var splice_offset:float = to_splice._curve.get_closest_offset(pos) # Check its not at either end
 	if(splice_offset == 0): return get_node_at(to_splice.get_start())
 	if(splice_offset == to_splice.length()): return get_node_at(to_splice.get_end())
 	
+	remove_road(curve_index);
 	var splice_pos:Vector3 = to_splice._curve.sample_baked(splice_offset); # samples curve as close to pos as possible.
 	
 	var road1 := Road.new(to_splice._curve.get_point_position(0), splice_pos, to_splice.start_width, to_splice.width_at(splice_offset), to_splice._curve.get_point_out(0), Vector3.ZERO)
@@ -113,6 +114,13 @@ func get_road_index(road:Road) -> int:
 			return i
 	return -1
 
+##Returns its index. Finds the road segment in common between 2 nodes. Will only return the first it finds.
+func get_road_connecting(node_1:Road_Node, node_2:Road_Node) -> int:
+	for connection in node_1.connections:
+		if(node_2.connections.has(connection)):
+			return connection
+	return -1
+
 func get_node_at(pos:Vector3) -> Road_Node:
 	for node in nodes:
 		if node.pos == pos:
@@ -123,14 +131,14 @@ func get_node_at(pos:Vector3) -> Road_Node:
 
 func get_closest_node_to(pos:Vector3):
 	if(len(nodes) == 0): push_error("Attempted to find closest point when there are no initialised points."); return
-	var closest_point:Vector3;
+	#var closest_point:Vector3;
 	var closest_node:Road_Node
 	var distance_squared:float = INF
 	for node in nodes:
 		var dist := node.pos.distance_squared_to(pos)
 		if(dist < distance_squared):
 			distance_squared = dist
-			closest_point = node.pos
+			#closest_point = node.pos
 			closest_node = node
 	return closest_node
 

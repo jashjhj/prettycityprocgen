@@ -40,6 +40,7 @@ func add_block(node:Road_Node):
 	
 	var suitable_intersections:Array[Road]
 	
+	#TODO: Randomsie the order of these so its not always up, beacsue this can lead to patterns?
 	for i in range(0, len(node.connections) - 1): # find suitable intersections: Acute angles less than 120 odd degrees to pick random oens to try put a block there.
 		var road_1:Road = network.roads[node.connections[ i ]];
 		for ii in range(i, len(node.connections)):
@@ -77,7 +78,6 @@ func add_block(node:Road_Node):
 		var block_corner:Road_Node = make_road(node, road_1.direction_from(node.pos), block_size_1) # Builds new road
 		var block_corner_3:Road_Node = make_road(node, road_2.direction_from(node.pos), block_size_2)
 		var block_corner_2:Road_Node = make_road(block_corner, road_2.direction_from(node.pos), block_size_2)
-		#var block_corner_3:Road_Node = make_road(node, road_2.direction_from(node.pos), block_size_2)
 		
 		var final_road:Road = Road.new(block_corner_2.pos, block_corner_3.pos)
 		network.add_road(final_road)
@@ -102,49 +102,62 @@ func make_road(start:Road_Node, direction:Vector3, distance:float) -> Road_Node:
 	var remaining_distance:float = distance
 	
 	while true: #Until loop; condition is at the end.
-		var next_road:Road;
-		var next_road_index:int;
-		
-		# Picks the road to use next by setting next_road. May or may not set next_road, depending on how good the options may be.
-		for prospective_road_index in current_node.get_connections_unordered(rng):
-			var prospective_road:Road = network.roads[prospective_road_index]
-			var new_direction:Vector3 = prospective_road.direction_from(current_node.pos);
-			var angle:float = old_direction.angle_to(new_direction)
-			angle = clampf(angle, PI*0.167, PI*0.3);
-			
-			var use_road:bool = rng.randf() < remap(angle, PI*0.3, PI*0.167, 0, 1); # get chance itll use the road, 0% at 0.3pi, 100% at 0.167pi or less.
-			if(use_road):
-				next_road = prospective_road
-				next_road_index = network.get_road_index(next_road)
-				break # escape loop if selects road.
-			
-		
-		if(next_road) == null: #If it has to make the new road, does so here:
-			var road_direction:Vector3 = old_direction
-			if rng.randf() < 0.33: # 0.33 chance to continue old road direction, 0.33 to rotate randomly, 0.33 to point mroe towards direction of travel.
-				road_direction = old_direction
-			elif(rng.randf() < 0.5):
-				road_direction = old_direction.rotated(Vector3.UP, rng.randfn(0, 0.25)) # this could get out of hand for larger blocks - might need comparison to original direction
-			else:
-				road_direction = road_direction.lerp(direction, rng.randf_range(0.1, 0.5)) # brings abck towards goal direction
-				
-			
-			next_road = Road.new(current_node.pos, current_node.pos + road_direction * rng.randf_range(10, 70)) # road lengths, configure TODO later
-			next_road_index = network.add_road(next_road)
-		
-		old_direction = next_road.direction_from(current_node.pos); # update old direction for next loop
 		
 		
-		if(remaining_distance <= next_road.length()): # check done condition
-			var final_node:Road_Node = network.splice(next_road_index, current_node.pos + next_road.direction_from(current_node.pos) * remaining_distance);
-			assert(final_node != null, "Splice failed ? Shouldnt.")
+		var road_direction:Vector3 = old_direction # Play with direction to get wavy path.
+		if rng.randf() < 0.33: # 0.33 chance to continue old road direction, 0.33 to rotate randomly, 0.33 to point mroe towards direction of travel.
+			road_direction = old_direction
+		elif(rng.randf() < 0.5):
+			road_direction = old_direction.rotated(Vector3.UP, rng.randfn(0, 0.25)) # this could get out of hand for larger blocks - might need comparison to original direction
+		else:
+			road_direction = road_direction.lerp(direction, rng.randf_range(0.1, 0.5)) # brings back towards goal direction
+		
+		var next_node:Road_Node = make_road_segment(current_node, road_direction, rng.randf_range(10, 70))
+		var next_road_index:int = network.get_road_connecting(current_node, next_node)
+		var next_road:Road = network.roads[next_road_index];
+		
+		var distance_travelled:float = next_node.pos.distance_to(current_node.pos)
+		remaining_distance -= distance_travelled
+		
+		if(remaining_distance <= 0): # check done condition
+			var final_node:Road_Node = network.splice(next_road_index, current_node.pos + next_road.direction_from(current_node.pos) * distance_travelled);
 			return final_node
 		
 		#Update to next node, at the end of next_road.
-		current_node = network.get_node_at(next_road.get_other_end(current_node.pos))
-		remaining_distance -= next_road.length()
+		old_direction = next_road.direction_from(current_node.pos);
+		current_node = next_node
 		
 	
 	#Should not escape loop without returning a value. This return statement satisfies ther parser.
 	push_error("HUH")
 	return null
+
+##The distance this takes is only used if there is no appropriate road segement to continue along.
+func make_road_segment(start:Road_Node, direction:Vector3, distance:float) -> Road_Node:
+	var next_road:Road;
+	var next_road_index:int;
+	
+	# Picks the road to use next by setting next_road. May or may not set next_road, depending on how good the options may be.
+	for prospective_road_index in start.get_connections_unordered(rng):
+		var prospective_road:Road = network.roads[prospective_road_index]
+		var new_direction:Vector3 = prospective_road.direction_from(start.pos);
+		var angle:float = direction.angle_to(new_direction)
+		angle = clampf(angle, PI*0.167, PI*0.3);
+		
+		var use_road:bool = rng.randf() < remap(angle, PI*0.3, PI*0.167, 0, 1); # get chance itll use the road, 0% at 0.3pi, 100% at 0.167pi or less.
+		if(use_road):
+			next_road = prospective_road
+			next_road_index = network.get_road_index(next_road)
+			break
+		
+	
+	if(next_road) == null: #If it has to make the new road, does so here:
+		var road_direction:Vector3 = direction
+		
+		next_road = Road.new(start.pos, start.pos + road_direction * distance) # road lengths, configure TODO later
+		next_road_index = network.add_road(next_road)
+	
+	return network.get_node_at(next_road.get_other_end(start.pos)); # gets next position node
+
+func make_road_destination(start:Road_Node, end:Road_Node):
+	pass
