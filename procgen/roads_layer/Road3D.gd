@@ -16,7 +16,7 @@ func _ready() -> void:
 func create_mesh(quality:float) -> ArrayMesh:
 	
 	var road_length:float = data._curve.get_baked_length()
-	var points_along_edge:int = ceilf(road_length/quality) # upper barrier, lampposts not gaps.
+	var points_along_edge:int = ceil(road_length/quality) # upper barrier, lampposts not gaps.
 	var points_interval:float = road_length / points_along_edge
 	
 	
