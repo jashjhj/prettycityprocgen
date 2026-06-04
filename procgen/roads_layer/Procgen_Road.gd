@@ -75,8 +75,9 @@ func add_block(node:Road_Node):
 				block_size_1 = road_1.length()
 		
 		var block_corner:Road_Node = make_road(node, road_1.direction_from(node.pos), block_size_1) # Builds new road
-		var block_corner_2:Road_Node = make_road(block_corner, road_2.direction_from(node.pos), block_size_2)
 		var block_corner_3:Road_Node = make_road(node, road_2.direction_from(node.pos), block_size_2)
+		var block_corner_2:Road_Node = make_road(block_corner, road_2.direction_from(node.pos), block_size_2)
+		#var block_corner_3:Road_Node = make_road(node, road_2.direction_from(node.pos), block_size_2)
 		
 		var final_road:Road = Road.new(block_corner_2.pos, block_corner_3.pos)
 		network.add_road(final_road)
@@ -115,7 +116,8 @@ func make_road(start:Road_Node, direction:Vector3, distance:float) -> Road_Node:
 			if(use_road):
 				next_road = prospective_road
 				next_road_index = network.get_road_index(next_road)
-				break;
+				break # escape loop if selects road.
+			
 		
 		if(next_road) == null: #If it has to make the new road, does so here:
 			var road_direction:Vector3 = old_direction
@@ -135,7 +137,7 @@ func make_road(start:Road_Node, direction:Vector3, distance:float) -> Road_Node:
 		
 		if(remaining_distance <= next_road.length()): # check done condition
 			var final_node:Road_Node = network.splice(next_road_index, current_node.pos + next_road.direction_from(current_node.pos) * remaining_distance);
-			assert(final_node != null, "SHitass fuck")
+			assert(final_node != null, "Splice failed ? Shouldnt.")
 			return final_node
 		
 		#Update to next node, at the end of next_road.
