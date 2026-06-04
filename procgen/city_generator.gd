@@ -16,7 +16,9 @@ func _ready() -> void:
 	var road_generator := Procgen_Road.new(rng_seed)
 	road_generator.origin_roads_river_tangent(terrain_manager.terrain)
 	#road_generator.road_network.add_road(Vector3(10, 10, 10), Vector3(-10, 10, -10))
-	for node in road_generator.network.nodes:
+	
+	var block_build_nodes := road_generator.network.nodes.duplicate()
+	for node in block_build_nodes:
 		road_generator.add_block(node)
 	
 	

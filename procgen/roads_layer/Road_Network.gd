@@ -5,10 +5,18 @@ var nodes:Array[Road_Node];
 var roads:Array[Road]
 var blocks:Array[Block];
 
+var _pathfinder:AStar3D;
+
+func _init() -> void:
+	_pathfinder = AStar3D.new();
+
+
+
 ##returns the splice's position
 func splice(curve_index:int, pos:Vector3) -> Road_Node:
 	if(!curve_index < len(roads)): push_error("Attempted to splice road at index too high, where no road exists"); return null
 	var to_splice: Road = roads.get(curve_index)
+	if(to_splice == null): push_error("No Road at index ", curve_index);
 	remove_road(curve_index);
 	var splice_offset:float = to_splice._curve.get_closest_offset(pos)
 	if(splice_offset == 0): return get_node_at(to_splice.get_start())

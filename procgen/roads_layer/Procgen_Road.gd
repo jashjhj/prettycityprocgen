@@ -78,7 +78,9 @@ func add_block(node:Road_Node):
 		var block_corner_2:Road_Node = make_road(block_corner, road_2.direction_from(node.pos), block_size_2)
 		var block_corner_3:Road_Node = make_road(node, road_2.direction_from(node.pos), block_size_2)
 		
-		print(road_1.direction_from(node.pos).angle_to(road_2.direction_from(node.pos)))
+		var final_road:Road = Road.new(block_corner_2.pos, block_corner_3.pos)
+		network.add_road(final_road)
+		
 		#block.add_point(block_corner.pos)
 		#TIme to go along block side 2's vector.
 		
@@ -112,6 +114,7 @@ func make_road(start:Road_Node, direction:Vector3, distance:float) -> Road_Node:
 			var use_road:bool = rng.randf() < remap(angle, PI*0.3, PI*0.167, 0, 1); # get chance itll use the road, 0% at 0.3pi, 100% at 0.167pi or less.
 			if(use_road):
 				next_road = prospective_road
+				next_road_index = network.get_road_index(next_road)
 				break;
 		
 		if(next_road) == null: #If it has to make the new road, does so here:
@@ -131,7 +134,9 @@ func make_road(start:Road_Node, direction:Vector3, distance:float) -> Road_Node:
 		
 		
 		if(remaining_distance <= next_road.length()): # check done condition
-			return network.splice(next_road_index, current_node.pos + next_road.direction_from(current_node.pos) * remaining_distance);
+			var final_node:Road_Node = network.splice(next_road_index, current_node.pos + next_road.direction_from(current_node.pos) * remaining_distance);
+			assert(final_node != null, "SHitass fuck")
+			return final_node
 		
 		#Update to next node, at the end of next_road.
 		current_node = network.get_node_at(next_road.get_other_end(current_node.pos))
