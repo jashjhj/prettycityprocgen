@@ -30,7 +30,7 @@ func create_mesh(quality:float) -> ArrayMesh:
 		var centre_point:Vector3 = data._curve.sample_baked(i*points_interval);
 		var point_right:Vector3 = data._curve.sample_baked_with_rotation(i*points_interval).basis.x;
 		
-		vertices.append(centre_point + point_right * data.width_at(i*points_interval)/2 + Vector3.UP * 10 * float(data.name));
+		vertices.append(centre_point + point_right * data.width_at(i*points_interval)/2 + Vector3.UP * 10);
 		vertices.append(centre_point - point_right * data.width_at(i*points_interval)/2 + Vector3.UP * 10);
 		uvs.append(Vector2(0, i / float(points_along_edge)))
 		uvs.append(Vector2(1, i / float(points_along_edge)))

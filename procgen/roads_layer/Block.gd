@@ -1,5 +1,12 @@
-class_name Block extends Node2D
+class_name Block extends Resource
 
-var _bounds:Array[Vector2];
-var _polygon:CollisionPolygon2D;
-var _area:Area2D
+var _outer_bounds:PackedVector2Array;
+
+func _init() -> void:
+	_outer_bounds = PackedVector2Array();
+
+func add_point(pos:Vector3) -> void:
+	_outer_bounds.append(Vector2(pos.x, pos.z))
+
+func contains_point(point:Vector2) -> bool:
+	return Geometry2D.is_point_in_polygon(point, _outer_bounds)
