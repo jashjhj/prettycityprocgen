@@ -8,7 +8,7 @@ func valley_around_river(river:Curve3D) -> MeshInstance3D:
 	#impregnate_rng(global_position)
 	var terrain_size_x:float = 200
 	var terrain_size_y:float = 200;
-	var terrain_density:float = 2;
+	var terrain_density:float = 8;
 	
 	var size_points_x:int = floor(terrain_size_x/terrain_density)
 	var size_points_y:int = floor(terrain_size_y/terrain_density)
@@ -51,7 +51,7 @@ func valley_around_river(river:Curve3D) -> MeshInstance3D:
 			
 			terrain_height += (noise_image.get_pixel(x, y).get_luminance() - 0.5) * 10;
 			
-			vertices.append(current_position + Vector3.UP * terrain_height)
+			vertices.append(current_position + Vector3.UP * terrain_height - Vector3.UP * 10)
 			var point_normal:Color = noise_normals_image.get_pixel(x, y)
 			normals.append(Vector3(point_normal.r, point_normal.g, point_normal.b));
 			uvs.append(Vector2(float(x) / float(size_points_x), float(y) / float(size_points_y)))

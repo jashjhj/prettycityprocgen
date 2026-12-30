@@ -15,9 +15,9 @@ func _ready() -> void:
 ##Quality is maximum length of mesh segment
 func create_mesh(quality:float) -> ArrayMesh:
 	
-	var road_length:float = data._curve.get_baked_length()
+	var road_length:float = data.length()
 	var points_along_edge:int = ceil(road_length/quality) # upper barrier, lampposts not gaps.
-	var points_interval:float = road_length / points_along_edge
+	var points_interval:float = road_length / points_along_edge # gap btwn points
 	
 	
 	#Surface mesh generation
@@ -27,11 +27,11 @@ func create_mesh(quality:float) -> ArrayMesh:
 	var index = PackedInt32Array();
 	
 	for i in range(0, points_along_edge+1): # +1 for end point
-		var centre_point:Vector3 = data._curve.sample_baked(i*points_interval);
-		var point_right:Vector3 = data._curve.sample_baked_with_rotation(i*points_interval).basis.x;
+		var centre_point:Vector3 = data.pos_along_from_start(i*points_interval);
+		var point_right:Vector3 = data.get_dir().cross(Vector3.UP)
 		
-		vertices.append(centre_point + point_right * data.width_at(i*points_interval)/2 + Vector3.UP * 10);
-		vertices.append(centre_point - point_right * data.width_at(i*points_interval)/2 + Vector3.UP * 10);
+		vertices.append(centre_point + point_right * data.width_at(i*points_interval / road_length)/2);
+		vertices.append(centre_point - point_right * data.width_at(i*points_interval / road_length)/2);
 		uvs.append(Vector2(0, i / float(points_along_edge)))
 		uvs.append(Vector2(1, i / float(points_along_edge)))
 		normals.append(Vector3.UP)
