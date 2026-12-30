@@ -1,4 +1,5 @@
 class_name Procgen extends Node3D
+## Contains the functionality required for rng
 
 var starting_seed:int = 0;
 

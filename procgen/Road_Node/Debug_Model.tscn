@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://ib5bekwr36kc"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_m4fto"]
+top_radius = 0.0
+bottom_radius = 0.1
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8aefq"]
+transparency = 1
+albedo_color = Color(0.5882353, 1, 0.9098039, 0.46666667)
+
+[node name="DebugModel" type="Node3D" unique_id=510826194]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=99792477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("CylinderMesh_m4fto")
+surface_material_override/0 = SubResource("StandardMaterial3D_8aefq")

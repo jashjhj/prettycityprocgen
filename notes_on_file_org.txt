@@ -1,0 +1,12 @@
+Each element may have 3 basic layers:
+	
+	Itself:
+		Element.gd    - extends Resource. The base element is always simply data.
+	
+	its Rendering Counterpart
+		Element3D.gd     - Extends Node3D, Used to render.
+	
+	its Procgen Generator
+		Element_Procgen    - This is used to generate. this Extends Procgen, which extends node3ds as they must exist in order to access their own rng.
+		This acts as a manager and it is what generates things. one exists for all those it reigns upon.
+	
